@@ -476,6 +476,144 @@ body.is-playing .play-btn .icon-pause {
   color: var(--text-muted);
 }
 
+/* Theme 1: Gold / Champagne (Day 1) */
+body[data-theme="champagne"] {
+  --bg-deep: #0b0907;
+  --accent-1: #f59e0b;
+  --accent-2: #fde68a;
+  --accent-3: #d97706;
+}
+
+body[data-theme="champagne"] .site-title {
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+body[data-theme="champagne"] .player-card {
+  background: rgba(28, 22, 14, 0.82);
+  border-color: rgba(251, 191, 36, 0.16);
+}
+
+body[data-theme="champagne"] .pulse-ring {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+body[data-theme="champagne"] .play-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #fbbf24 100%);
+  box-shadow:
+    0 12px 36px rgba(245, 158, 11, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+}
+
+body[data-theme="champagne"] .play-btn:hover {
+  box-shadow:
+    0 16px 44px rgba(245, 158, 11, 0.52),
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+}
+
+body[data-theme="champagne"] .passport-card {
+  background: rgba(26, 20, 13, 0.75);
+  border-color: rgba(251, 191, 36, 0.18);
+}
+
+body[data-theme="champagne"] .passport-rule {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+/* Theme 2: Crimson / Red (Day 2) */
+body[data-theme="crimson"] {
+  --bg-deep: #0e0609;
+  --accent-1: #e11d48;
+  --accent-2: #fb7185;
+  --accent-3: #be123c;
+}
+
+body[data-theme="crimson"] .site-title {
+  background: linear-gradient(135deg, #fff1f2 0%, #fecdd3 55%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+body[data-theme="crimson"] .player-card {
+  background: rgba(28, 12, 18, 0.82);
+  border-color: rgba(244, 63, 94, 0.18);
+}
+
+body[data-theme="crimson"] .pulse-ring {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+body[data-theme="crimson"] .play-btn {
+  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 55%, #fb7185 100%);
+  box-shadow:
+    0 12px 36px rgba(225, 29, 72, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+body[data-theme="crimson"] .play-btn:hover {
+  box-shadow:
+    0 16px 44px rgba(225, 29, 72, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+}
+
+body[data-theme="crimson"] .passport-card {
+  background: rgba(26, 11, 16, 0.75);
+  border-color: rgba(244, 63, 94, 0.18);
+}
+
+body[data-theme="crimson"] .passport-rule {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: rgba(251, 113, 133, 0.32);
+}
+
+/* Theme 3: Emerald / Green (Day 3) */
+body[data-theme="emerald"] {
+  --bg-deep: #050d0b;
+  --accent-1: #10b981;
+  --accent-2: #2dd4bf;
+  --accent-3: #059669;
+}
+
+body[data-theme="emerald"] .site-title {
+  background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+body[data-theme="emerald"] .player-card {
+  background: rgba(10, 26, 22, 0.82);
+  border-color: rgba(52, 211, 153, 0.18);
+}
+
+body[data-theme="emerald"] .pulse-ring {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+body[data-theme="emerald"] .play-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 55%, #2dd4bf 100%);
+  box-shadow:
+    0 12px 36px rgba(16, 185, 129, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+body[data-theme="emerald"] .play-btn:hover {
+  box-shadow:
+    0 16px 44px rgba(16, 185, 129, 0.52),
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+}
+
+body[data-theme="emerald"] .passport-card {
+  background: rgba(10, 24, 20, 0.75);
+  border-color: rgba(52, 211, 153, 0.18);
+}
+
+body[data-theme="emerald"] .passport-rule {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(45, 212, 191, 0.32);
+}
+
 /* Mobile adjustments */
 @media (max-width: 480px) {
   .player-card {

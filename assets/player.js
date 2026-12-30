@@ -16,6 +16,14 @@
   var phase = 0;
   var smoothAmp = 0.14;
 
+  var THEMES = {
+    champagne: ['#f59e0b', '#fbbf24', '#fde68a'],
+    crimson: ['#e11d48', '#f43f5e', '#fb7185'],
+    emerald: ['#059669', '#10b981', '#2dd4bf'],
+    default: ['#8b5cf6', '#6366f1', '#38bdf8']
+  };
+  var activeTheme = THEMES[document.body.getAttribute('data-theme')] || THEMES.default;
+
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
     var m = Math.floor(sec / 60);
@@ -26,7 +34,7 @@
   function updateSeekFill() {
     var pct = Number(seekBar.value) || 0;
     seekBar.style.background =
-      'linear-gradient(90deg, #8b5cf6 0%, #38bdf8 ' + pct + '%, rgba(255,255,255,0.12) ' + pct + '%)';
+      'linear-gradient(90deg, ' + activeTheme[0] + ' 0%, ' + activeTheme[2] + ' ' + pct + '%, rgba(255,255,255,0.12) ' + pct + '%)';
   }
 
   function initAudioContext() {
@@ -209,9 +217,9 @@
     var centerY = h / 2;
 
     var grad = ctx.createLinearGradient(paddingX, 0, w - paddingX, 0);
-    grad.addColorStop(0, '#8b5cf6');
-    grad.addColorStop(0.5, '#6366f1');
-    grad.addColorStop(1, '#38bdf8');
+    grad.addColorStop(0, activeTheme[0]);
+    grad.addColorStop(0.5, activeTheme[1]);
+    grad.addColorStop(1, activeTheme[2]);
 
     ctx.fillStyle = grad;
     ctx.globalAlpha = isPlaying ? 0.92 : 0.48;
