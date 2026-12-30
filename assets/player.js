@@ -136,51 +136,38 @@
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  function getAudioEnergy() {
-    if (!isPlaying) return 0.14;
-    if (analyser && freqData) {
-      analyser.getByteFrequencyData(freqData);
-      var sum = 0;
-      var count = Math.min(freqData.length, 32);
-      for (var i = 0; i < count; i++) {
-        sum += freqData[i];
-      }
-      var avg = sum / (count * 255);
-      return Math.max(0.45, Math.min(1.0, 0.42 + avg * 1.15));
-    }
-    return 0.78;
+  var BAR_COUNT = 32;
+  var barLevels = new Array(BAR_COUNT);
+  for (var b = 0; b < BAR_COUNT; b++) {
+    barLevels[b] = 0.08;
   }
 
-  function drawWaveLayer(width, height, amp, freq, speedOffset, color, lineWidth, alpha) {
-    var centerY = height / 2;
-    ctx.save();
-    ctx.beginPath();
-    ctx.lineWidth = lineWidth;
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.lineCap = 'round';
+  function getBarTarget(index) {
+    var norm = index / (BAR_COUNT - 1);
+    // Voice-like center emphasis (tapered at edges)
+    var shape = 0.35 + 0.65 * Math.sin(norm * Math.PI);
 
-    var steps = 90;
-    for (var i = 0; i <= steps; i++) {
-      var t = i / steps;
-      var x = t * width;
-      // Taper edges smoothly to 0 at left and right borders
-      var envelope = Math.sin(t * Math.PI);
-      var y =
-        centerY +
-        Math.sin(t * Math.PI * freq + phase * speedOffset) *
-          amp *
-          envelope *
-          (0.65 + 0.35 * Math.cos(t * Math.PI * 2 - phase * 0.7));
-
-      if (i === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
+    if (!isPlaying) {
+      var idleWave = 0.06 + 0.04 * Math.sin(phase * 1.4 + index * 0.45);
+      return idleWave * shape;
     }
-    ctx.stroke();
-    ctx.restore();
+
+    var freqEnergy = 0;
+    if (analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+      // Map bar index symmetrically from center outward or across low-mid speech bins
+      var distFromCenter = Math.abs(norm - 0.5) * 2;
+      var binIndex = Math.min(freqData.length - 1, Math.floor(distFromCenter * 24));
+      freqEnergy = freqData[binIndex] / 255;
+    }
+
+    // Speech-like organic cadence combined with audio frequency energy
+    var speechMod =
+      0.5 +
+      0.28 * Math.sin(phase * 3.1 + index * 0.65) +
+      0.22 * Math.cos(phase * 5.2 - index * 0.9);
+    var combined = Math.max(freqEnergy * 1.15, speechMod * 0.72);
+    return Math.max(0.1, Math.min(1.0, combined * shape));
   }
 
   function render() {
@@ -190,36 +177,47 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    var targetAmp = getAudioEnergy();
-    smoothAmp += (targetAmp - smoothAmp) * 0.08;
-    phase += isPlaying ? 0.065 : 0.018;
+    phase += isPlaying ? 0.07 : 0.025;
 
-    var maxWaveHeight = h * 0.38 * smoothAmp;
+    var paddingX = Math.max(18, w * 0.06);
+    var usableW = w - paddingX * 2;
+    var step = usableW / BAR_COUNT;
+    var barWidth = Math.max(3, Math.min(6, step * 0.52));
+    var maxBarHeight = h * 0.76;
+    var minBarHeight = Math.max(4, barWidth);
+    var centerY = h / 2;
 
-    var grad1 = ctx.createLinearGradient(0, 0, w, 0);
-    grad1.addColorStop(0, '#8b5cf6');
-    grad1.addColorStop(0.5, '#6366f1');
-    grad1.addColorStop(1, '#38bdf8');
+    var grad = ctx.createLinearGradient(paddingX, 0, w - paddingX, 0);
+    grad.addColorStop(0, '#8b5cf6');
+    grad.addColorStop(0.5, '#6366f1');
+    grad.addColorStop(1, '#38bdf8');
 
-    var grad2 = ctx.createLinearGradient(0, 0, w, 0);
-    grad2.addColorStop(0, '#ec4899');
-    grad2.addColorStop(0.5, '#8b5cf6');
-    grad2.addColorStop(1, '#38bdf8');
-
-    // Subtle center baseline
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(16, h / 2);
-    ctx.lineTo(w - 16, h / 2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.fillStyle = grad;
+    if (isPlaying) {
+      ctx.shadowColor = 'rgba(99, 102, 241, 0.45)';
+      ctx.shadowBlur = 12;
+    }
 
-    // Layered animated sound waves
-    drawWaveLayer(w, h, maxWaveHeight * 0.65, 3.2, 1.35, grad2, 2, 0.45);
-    drawWaveLayer(w, h, maxWaveHeight * 0.85, 2.4, -0.95, '#38bdf8', 2.2, 0.55);
-    drawWaveLayer(w, h, maxWaveHeight, 4.0, 1.0, grad1, 3, 0.95);
+    for (var i = 0; i < BAR_COUNT; i++) {
+      var target = getBarTarget(i);
+      barLevels[i] += (target - barLevels[i]) * (isPlaying ? 0.24 : 0.1);
+
+      var barH = Math.max(minBarHeight, barLevels[i] * maxBarHeight);
+      var x = paddingX + i * step + (step - barWidth) / 2;
+      var y = centerY - barH / 2;
+      var radius = barWidth / 2;
+
+      ctx.globalAlpha = isPlaying ? 0.92 : 0.5;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, barWidth, barH, radius);
+      } else {
+        ctx.rect(x, y, barWidth, barH);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
 
     requestAnimationFrame(render);
   }
