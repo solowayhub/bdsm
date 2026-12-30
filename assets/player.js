@@ -93,17 +93,15 @@
     durationEl.textContent = formatTime(audio.duration);
   });
 
+  seekBar.step = 'any';
+
   audio.addEventListener('timeupdate', function () {
-    if (isSeeking) return;
-    currentTimeEl.textContent = formatTime(audio.currentTime);
-    if (audio.duration > 0) {
-      seekBar.value = (audio.currentTime / audio.duration) * 100;
-      updateSeekFill();
-    }
+    if (!isPlaying) syncProgressUI();
   });
 
   audio.addEventListener('ended', function () {
     setPlayingState(false);
+    lastDisplayedSec = -1;
     seekBar.value = 0;
     currentTimeEl.textContent = '0:00';
     updateSeekFill();
@@ -142,48 +140,71 @@
     barLevels[b] = 0.08;
   }
 
+  var lastTime = performance.now();
+  var lastDisplayedSec = -1;
+
   function getBarTarget(index) {
     var norm = index / (BAR_COUNT - 1);
-    // Voice-like center emphasis (tapered at edges)
-    var shape = 0.35 + 0.65 * Math.sin(norm * Math.PI);
+    var shape = 0.32 + 0.68 * Math.sin(norm * Math.PI);
 
     if (!isPlaying) {
-      var idleWave = 0.06 + 0.04 * Math.sin(phase * 1.4 + index * 0.45);
+      var idleWave = 0.07 + 0.03 * Math.sin(phase * 1.2 + index * 0.4);
       return idleWave * shape;
     }
 
     var freqEnergy = 0;
     if (analyser && freqData) {
-      analyser.getByteFrequencyData(freqData);
-      // Map bar index symmetrically from center outward or across low-mid speech bins
       var distFromCenter = Math.abs(norm - 0.5) * 2;
-      var binIndex = Math.min(freqData.length - 1, Math.floor(distFromCenter * 24));
+      var binIndex = Math.min(freqData.length - 1, Math.floor(distFromCenter * 20));
       freqEnergy = freqData[binIndex] / 255;
     }
 
-    // Speech-like organic cadence combined with audio frequency energy
+    // Smooth speech-like cadence
     var speechMod =
-      0.5 +
-      0.28 * Math.sin(phase * 3.1 + index * 0.65) +
-      0.22 * Math.cos(phase * 5.2 - index * 0.9);
-    var combined = Math.max(freqEnergy * 1.15, speechMod * 0.72);
+      0.46 +
+      0.26 * Math.sin(phase * 2.1 + index * 0.55) +
+      0.18 * Math.cos(phase * 3.4 - index * 0.75);
+    var combined = Math.max(freqEnergy * 1.05, speechMod * 0.7);
     return Math.max(0.1, Math.min(1.0, combined * shape));
   }
 
-  function render() {
+  function syncProgressUI() {
+    if (isSeeking || !(audio.duration > 0)) return;
+    var pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
+    seekBar.value = pct;
+    updateSeekFill();
+
+    var wholeSec = Math.floor(audio.currentTime);
+    if (wholeSec !== lastDisplayedSec) {
+      lastDisplayedSec = wholeSec;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    }
+  }
+
+  function render(now) {
+    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
     var rect = canvas.getBoundingClientRect();
     var w = rect.width;
     var h = rect.height;
 
     ctx.clearRect(0, 0, w, h);
 
-    phase += isPlaying ? 0.07 : 0.025;
+    // Frame-rate independent phase advance
+    phase += dt * (isPlaying ? 2.6 : 1.1);
+
+    if (isPlaying && analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+    }
+
+    syncProgressUI();
 
     var paddingX = Math.max(18, w * 0.06);
     var usableW = w - paddingX * 2;
     var step = usableW / BAR_COUNT;
     var barWidth = Math.max(3, Math.min(6, step * 0.52));
-    var maxBarHeight = h * 0.76;
+    var maxBarHeight = h * 0.74;
     var minBarHeight = Math.max(4, barWidth);
     var centerY = h / 2;
 
@@ -192,23 +213,20 @@
     grad.addColorStop(0.5, '#6366f1');
     grad.addColorStop(1, '#38bdf8');
 
-    ctx.save();
     ctx.fillStyle = grad;
-    if (isPlaying) {
-      ctx.shadowColor = 'rgba(99, 102, 241, 0.45)';
-      ctx.shadowBlur = 12;
-    }
+    ctx.globalAlpha = isPlaying ? 0.92 : 0.48;
+
+    var lerp = 1 - Math.exp(-(isPlaying ? 10 : 5) * dt);
 
     for (var i = 0; i < BAR_COUNT; i++) {
       var target = getBarTarget(i);
-      barLevels[i] += (target - barLevels[i]) * (isPlaying ? 0.24 : 0.1);
+      barLevels[i] += (target - barLevels[i]) * lerp;
 
       var barH = Math.max(minBarHeight, barLevels[i] * maxBarHeight);
       var x = paddingX + i * step + (step - barWidth) / 2;
       var y = centerY - barH / 2;
       var radius = barWidth / 2;
 
-      ctx.globalAlpha = isPlaying ? 0.92 : 0.5;
       ctx.beginPath();
       if (ctx.roundRect) {
         ctx.roundRect(x, y, barWidth, barH, radius);
@@ -217,7 +235,6 @@
       }
       ctx.fill();
     }
-    ctx.restore();
 
     requestAnimationFrame(render);
   }

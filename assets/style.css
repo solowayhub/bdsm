@@ -92,14 +92,16 @@ body.is-playing .glow-3 {
 }
 
 .player-card {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 440px;
   padding: 40px 28px 34px;
   border-radius: 32px;
-  background: var(--bg-card);
+  background: rgba(17, 20, 34, 0.82);
   border: 1px solid var(--border-card);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   box-shadow:
     0 24px 64px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -107,6 +109,7 @@ body.is-playing .glow-3 {
   flex-direction: column;
   align-items: center;
   gap: 32px;
+  transform: translateZ(0);
 }
 
 /* Animated Sound Wave */
@@ -251,11 +254,6 @@ body.is-playing .play-btn .icon-pause {
   background: rgba(255, 255, 255, 0.12);
   outline: none;
   cursor: pointer;
-  transition: height 0.15s ease;
-}
-
-.seek-bar:hover {
-  height: 8px;
 }
 
 .seek-bar::-webkit-slider-thumb {
