@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Audio Player</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <main class="page-wrap">
+    <section class="player-card" aria-label="Аудиоплеер">
+      <div class="wave-stage">
+        <canvas id="waveCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="play-control">
+        <span class="pulse-ring pulse-ring-1" aria-hidden="true"></span>
+        <span class="pulse-ring pulse-ring-2" aria-hidden="true"></span>
+        <button id="playBtn" class="play-btn" type="button" aria-label="Воспроизвести">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="seek-row">
+          <input id="seekBar" class="seek-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиция воспроизведения">
+        </div>
+        <div class="meta-row">
+          <span><span id="currentTime">0:00</span> / <span id="duration">0:00</span></span>
+          <button id="muteBtn" class="mute-btn" type="button" aria-label="Выключить звук">
+            <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <audio id="audioPlayer" preload="metadata">
+        <source src="../audio/track-1.mp3" type="audio/mpeg">
+        <source src="../audio/track-1.wav" type="audio/wav">
+      </audio>
+    </section>
+  </main>
+
+  <script src="../assets/player.js"></script>
+</body>
+</html>

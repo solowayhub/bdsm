@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #07080d;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fallback {
+      text-align: center;
+      padding: 24px;
+    }
+    .fallback a {
+      color: #a78bfa;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+  </style>
+  <script>
+    (function () {
+      function getKyivRoute(date) {
+        var parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Europe/Kyiv',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        }).formatToParts(date);
+
+        var month = 0;
+        var day = 0;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === 'month') month = Number(parts[i].value);
+          if (parts[i].type === 'day') day = Number(parts[i].value);
+        }
+
+        // From Dec 31 until Jan 1 (Kyiv time) -> Page 2
+        if (month === 12 && day === 31) return './2/';
+        // From Jan 1 (Kyiv time) -> Page 3
+        if (month === 1) return './3/';
+        // Before Dec 31 (Kyiv time) -> Page 1
+        return './1/';
+      }
+
+      window.location.replace(getKyivRoute(new Date()));
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <div class="fallback">
+      <p>Выберите страницу:</p>
+      <a href="./1/">1</a>
+      <a href="./2/">2</a>
+      <a href="./3/">3</a>
+    </div>
+  </noscript>
+</body>
+</html>

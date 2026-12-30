@@ -1,0 +1,359 @@
+:root {
+  --bg-deep: #07080d;
+  --bg-card: rgba(17, 20, 34, 0.65);
+  --border-card: rgba(255, 255, 255, 0.08);
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-1: #8b5cf6;
+  --accent-2: #38bdf8;
+  --accent-3: #ec4899;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Ambient background glows */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  transition: opacity 0.8s ease, transform 1.2s ease;
+}
+
+.glow-1 {
+  width: min(70vw, 520px);
+  height: min(70vw, 520px);
+  background: radial-gradient(circle, var(--accent-1), transparent 70%);
+  top: -15%;
+  left: -10%;
+}
+
+.glow-2 {
+  width: min(65vw, 480px);
+  height: min(65vw, 480px);
+  background: radial-gradient(circle, var(--accent-2), transparent 70%);
+  bottom: -15%;
+  right: -10%;
+}
+
+.glow-3 {
+  width: min(50vw, 360px);
+  height: min(50vw, 360px);
+  background: radial-gradient(circle, var(--accent-3), transparent 70%);
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.14;
+}
+
+body.is-playing .glow-1,
+body.is-playing .glow-2 {
+  opacity: 0.52;
+}
+
+body.is-playing .glow-3 {
+  opacity: 0.25;
+}
+
+/* Main layout */
+.page-wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.player-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 28px 34px;
+  border-radius: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Animated Sound Wave */
+.wave-stage {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+#waveCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Large Play / Pause Button */
+.play-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.pulse-ring {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.is-playing .pulse-ring-1 {
+  animation: pulseOut 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+
+body.is-playing .pulse-ring-2 {
+  animation: pulseOut 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) 1.2s infinite;
+}
+
+@keyframes pulseOut {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.68);
+    opacity: 0;
+  }
+}
+
+.play-btn {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #38bdf8 100%);
+  box-shadow:
+    0 12px 36px rgba(99, 102, 241, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.play-btn:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 16px 44px rgba(99, 102, 241, 0.58),
+    0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+}
+
+.play-btn:active {
+  transform: scale(0.95);
+}
+
+.play-btn:focus-visible {
+  box-shadow:
+    0 0 0 4px rgba(139, 92, 246, 0.45),
+    0 12px 36px rgba(99, 102, 241, 0.42);
+}
+
+.play-btn svg {
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.play-btn .icon-play {
+  margin-left: 5px;
+}
+
+.play-btn .icon-pause {
+  display: none;
+}
+
+body.is-playing .play-btn .icon-play {
+  display: none;
+}
+
+body.is-playing .play-btn .icon-pause {
+  display: block;
+}
+
+/* Progress & Secondary Controls */
+.progress-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.seek-bar {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+
+.seek-bar:hover {
+  height: 8px;
+}
+
+.seek-bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.seek-bar::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.seek-bar::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.mute-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mute-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mute-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mute-btn .icon-muted {
+  display: none;
+}
+
+.mute-btn.is-muted .icon-unmuted {
+  display: none;
+}
+
+.mute-btn.is-muted .icon-muted {
+  display: block;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .player-card {
+    padding: 32px 20px 26px;
+    border-radius: 26px;
+    gap: 26px;
+  }
+
+  .wave-stage {
+    height: 120px;
+  }
+
+  .play-btn,
+  .pulse-ring {
+    width: 98px;
+    height: 98px;
+  }
+
+  .play-btn svg {
+    width: 34px;
+    height: 34px;
+  }
+}
